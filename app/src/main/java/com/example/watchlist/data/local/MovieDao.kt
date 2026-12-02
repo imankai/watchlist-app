@@ -27,6 +27,9 @@ interface MovieDao {
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun insert(movie: SavedMovieEntity)
 
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun insertAll(movies: List<SavedMovieEntity>)
+
     // Update
     @Update
     suspend fun update(movie: SavedMovieEntity)
