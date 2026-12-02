@@ -11,6 +11,9 @@ class LocalMovieRepository(private val dao: MovieDao) {
 
     suspend fun getMovie(id: Int): Movie? = dao.getById(id)?.toMovie()
 
+    // All saved movies at this moment (for export)
+    suspend fun getAllSaved(): List<Movie> = dao.getAllOnce().map { it.toMovie() }
+
     suspend fun toggleFavorite(movie: Movie) = toggle(movie) { it.copy(isFavorite = !it.isFavorite) }
 
     suspend fun toggleWatched(movie: Movie) = toggle(movie) { it.copy(isWatched = !it.isWatched) }
