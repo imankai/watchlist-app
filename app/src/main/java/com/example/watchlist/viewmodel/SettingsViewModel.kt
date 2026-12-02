@@ -25,6 +25,8 @@ class SettingsViewModel(
     // Одноразовое сообщение для пользователя (показывается в Snackbar)
     private val _message = MutableStateFlow<String?>(null)
     val message: StateFlow<String?> = _message.asStateFlow()
+    private val _isBusy = MutableStateFlow(false)
+    val isBusy: StateFlow<Boolean> = _isBusy.asStateFlow()
 
     fun setDarkTheme(value: Boolean) {
         viewModelScope.launch {
@@ -33,21 +35,29 @@ class SettingsViewModel(
     }
 
     fun exportTo(resolver: ContentResolver, uri: Uri) {
+        if (_isBusy.value) return
         viewModelScope.launch {
-            _message.value = try {
-                "Exported ${backup.exportTo(resolver, uri)} movies"
+            _isBusy.value = true
+            try {
+                _message.value = "Exported ${backup.exportTo(resolver, uri)} movies"
             } catch (e: Exception) {
-                "Export failed: ${e.message}"
+                _message.value = "Export failed: ${e.message}"
+            } finally {
+                _isBusy.value = false
             }
         }
     }
 
     fun importFrom(resolver: ContentResolver, uri: Uri) {
+        if (_isBusy.value) return
         viewModelScope.launch {
-            _message.value = try {
-                "Imported ${backup.importFrom(resolver, uri)} movies"
+            _isBusy.value = true
+            try {
+                _message.value = "Imported ${backup.importFrom(resolver, uri)} movies"
             } catch (e: Exception) {
-                "Import failed: ${e.message}"
+                _message.value = "Import failed: ${e.message}"
+            } finally {
+                _isBusy.value = false
             }
         }
     }
