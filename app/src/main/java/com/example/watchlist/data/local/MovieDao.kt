@@ -11,9 +11,11 @@ import kotlinx.coroutines.flow.Flow
 @Dao
 interface MovieDao {
 
-    // Read
     @Query("SELECT * FROM saved_movies ORDER BY title")
     fun getAll(): Flow<List<SavedMovieEntity>>
+
+    @Query("SELECT * FROM saved_movies ORDER BY title")
+    suspend fun getAllOnce(): List<SavedMovieEntity>
 
     @Query("SELECT * FROM saved_movies WHERE id = :id")
     suspend fun getById(id: Int): SavedMovieEntity?
