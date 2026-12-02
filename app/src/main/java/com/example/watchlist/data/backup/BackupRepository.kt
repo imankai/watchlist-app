@@ -15,6 +15,7 @@ class BackupRepository(private val local: LocalMovieRepository) {
     suspend fun exportTo(resolver: ContentResolver, uri: Uri): Int =
         withContext(Dispatchers.IO) {
             val movies = local.getAllSaved()
+            require(movies.isNotEmpty()) { "No saved movies to export" }
             val json = gson.toJson(BackupFile(movies = movies.map { it.toBackup() }))
             val stream = resolver.openOutputStream(uri)
                 ?: error("Cannot open the file for writing")
@@ -35,6 +36,8 @@ class BackupRepository(private val local: LocalMovieRepository) {
             }
             val items = backup?.movies
                 ?: throw IllegalArgumentException("This is not a Watchlist backup file")
-            local.importMovies(items.mapNotNull { it.toMovieOrNull() })
+            val validMovies = items.mapNotNull { it.toMovieOrNull() }
+            require(validMovies.isNotEmpty()) { "Backup file contains no valid movies" }
+            local.importMovies(validMovies)
         }
 }
