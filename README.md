@@ -3,10 +3,20 @@
 Watchlist is an Android app for keeping track of movies. Users can browse a
 catalog of popular movies loaded from the TMDB API, open movie details, mark
 films as "Watched", save favorites and add their own movies. Saved data and
-settings stay on the device after the app is closed.
+settings stay on the device after the app is closed, and the saved lists can
+be exported to a JSON file and imported back.
 
 Built as a group project for the Android course (Weeks 12–14) with
 Kotlin and Jetpack Compose.
+
+## Screenshots
+| Catalog | Movie details | My lists |
+|---|---|---|
+| ![Catalog](screenshots/catalog.png) | ![Details](screenshots/detail.png) | ![My lists](screenshots/lists.png) |
+
+| Add movie | Settings (export / import) | Dark theme |
+|---|---|---|
+| ![Add movie](screenshots/add.png) | ![Settings](screenshots/settings.png) | ![Dark theme](screenshots/dark.png) |
 
 ## Group members
 - Imangali Kairatuly
@@ -14,11 +24,11 @@ Kotlin and Jetpack Compose.
 - Yertay Amangeldi
 
 ## Team responsibilities
-| Member | Area |
+| Member | Contribution |
 |---|---|
-| Imangali Kairatuly | Data layer and ViewModels: `Movie`, `StateFlow`, Room database (`SavedMovieEntity`, `MovieDao`, `AppDatabase`, `LocalMovieRepository`), DataStore (`SettingsRepository`, `SettingsViewModel`), `CatalogViewModel`, `DetailViewModel`, `ListsViewModel`, `AddMovieViewModel` |
-| Ulas Kali | UI: screens (catalog, add movie, lists, settings), reusable components (`MovieCard`, `GenreChip`, `RatingBar`, loading/error/empty views), poster loading with Coil |
-| Yertay Amangeldi | Navigation and networking: `NavHost`, routes, `movieId` argument, details screen, Retrofit, TMDB API client, DTO models, `RemoteMovieRepository`, error handling, README |
+| Imangali Kairatuly | Data layer and ViewModels: `Movie`, `StateFlow`, Room database (`SavedMovieEntity`, `MovieDao`, `AppDatabase`, `LocalMovieRepository`), DataStore (`SettingsRepository`, `SettingsViewModel`), `CatalogViewModel`, `DetailViewModel`, `ListsViewModel`, `AddMovieViewModel`, final integration and README |
+| Ulas Kali | UI: screens (catalog, add movie, lists, settings), reusable components (`MovieCard`, `GenreChip`, `RatingBar`, loading/error/empty views), poster loading with Coil, final testing and screenshots |
+| Yertay Amangeldi | Navigation and networking: `NavHost`, routes, `movieId` argument, details screen, Retrofit, TMDB API client, DTO models, `RemoteMovieRepository`, error handling; advanced feature: JSON export and import (`BackupRepository`) |
 
 ## Main features
 - **Movie catalog** loaded from the TMDB API with posters, title, year, genre and rating
@@ -29,6 +39,17 @@ Kotlin and Jetpack Compose.
 - **Add movie**: form with title, year, genre and description, saved locally
 - **Delete** a saved movie from the details screen
 - **Dark theme** preference saved with DataStore
+- **Export / Import** of saved movies to a JSON file (advanced feature)
+
+## Advanced feature: File Storage (export and import)
+In **Settings → Data** the user can:
+- **Export to file**: saves all favorites, watched and own movies to `watchlist_backup.json`;
+- **Import from file**: reads such a file and restores the movies into the Room database.
+
+The file is chosen with the system file picker (Storage Access Framework:
+`CreateDocument` and `OpenDocument`), so the app needs no storage permissions.
+Reading and writing run in a coroutine on `Dispatchers.IO`. JSON is handled
+with Gson; a broken or foreign file shows an error message instead of crashing.
 
 ## Screens and navigation
 | Screen | Route | Description |
@@ -37,7 +58,7 @@ Kotlin and Jetpack Compose.
 | Movie details | `detail/{movieId}` | Full info about one movie |
 | Add movie | `add` | Form for adding a new movie |
 | My lists | `lists` | Want to watch / Watched / Favorites |
-| Settings | `settings` | Dark theme switch |
+| Settings | `settings` | Dark theme switch, export and import |
 
 Navigation is implemented with **Navigation Compose**. The `movieId`
 argument is passed from the catalog to the details screen, and back
@@ -47,7 +68,7 @@ navigation is supported on every screen.
 The project follows the **MVVM** pattern:
 
 - **Model** (`data/`): `Movie`, remote data (Retrofit, TMDB) and local data
-  (Room, DataStore) behind repositories
+  (Room, DataStore, JSON backup) behind repositories
 - **ViewModel** (`viewmodel/`): holds UI state in `StateFlow` and handles
   UI logic
 - **View** (`ui/`): Jetpack Compose screens and reusable components that
@@ -59,7 +80,8 @@ Data flow: Retrofit / Room → Repository → ViewModel (`StateFlow`) → Compos
 com.example.watchlist
 ├── data/
 │   ├── local/      Room (entity, DAO, database), DataStore settings
-│   └── remote/     Retrofit API, DTO models, remote repository
+│   ├── remote/     Retrofit API, DTO models, remote repository
+│   └── backup/     JSON export and import
 ├── viewmodel/
 ├── ui/
 │   ├── screens/
@@ -80,6 +102,7 @@ com.example.watchlist
 - Coil for loading posters
 - Room (with KSP) for local storage
 - DataStore Preferences for user settings
+- Storage Access Framework and Gson for JSON export and import
 
 ## How to run
 1. Clone the repository:
@@ -112,6 +135,8 @@ To build and run this project locally, you need a free API key from
 - [x] Movie posters with Coil
 - [x] Room database with CRUD operations
 - [x] DataStore preference (dark theme)
+- [x] File Storage: export and import of saved movies
+- [x] Final integration, testing and documentation
 
 ## Attribution
 This product uses the TMDB API but is not endorsed or certified by TMDB.
