@@ -1,6 +1,7 @@
 
 package com.example.watchlist.ui.screens
 
+import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
@@ -18,8 +19,13 @@ import androidx.compose.ui.text.input.KeyboardType
 fun AddMovieScreen(
     onBack: () -> Unit
 ) {
-    val viewModel = remember { AddMovieViewModel() }
+    val viewModel: AddMovieViewModel = viewModel()
     val state by viewModel.uiState.collectAsState()
+    LaunchedEffect(state.isSaved) {
+        if (state.isSaved) {
+            onBack()
+        }
+    }
 
     Scaffold { padding ->
         Column(
@@ -72,17 +78,21 @@ fun AddMovieScreen(
             )
 
             Button(
-                onClick = {
-                    if (viewModel.saveMovie()) {
-                        onBack()
-                    }
-                },
-                enabled = state.isValid,
+                onClick = { viewModel.saveMovie() },
+                enabled = state.isValid && !state.isSaving && !state.isSaved,
                 modifier = Modifier.fillMaxWidth()
             ) {
-                Text("Save Movie")
+                Text(
+                    if (state.isSaving) "Saving..."
+                    else "Save Movie"
+                )
             }
-
+            state.errorMessage?.let { message ->
+                Text(
+                    text = message,
+                    color = MaterialTheme.colorScheme.error
+                )
+            }
             OutlinedButton(
                 onClick = onBack,
                 modifier = Modifier.fillMaxWidth()
